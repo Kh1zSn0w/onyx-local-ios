@@ -760,3 +760,16 @@ index 3c4241c..b416877 100644
                            }
  
                            if (blockquotePrefix) {
+diff --git a/node_modules/react-native-enriched-markdown/ios/utils/ENRMImageDownloader.m b/node_modules/react-native-enriched-markdown/ios/utils/ENRMImageDownloader.m
+--- a/node_modules/react-native-enriched-markdown/ios/utils/ENRMImageDownloader.m
++++ b/node_modules/react-native-enriched-markdown/ios/utils/ENRMImageDownloader.m
+@@ -70,7 +70,8 @@
+             headers:(NSDictionary<NSString *, NSString *> *)headers
+          completion:(ENRMImageDownloadCompletion)completion
+ {
+-  if (url.length == 0) {
++  // Model output must never initiate a network request.
++  if (url.length == 0 || !ENRMIsLocalImageURL(url)) {
+     completion(nil);
+     return;
+   }

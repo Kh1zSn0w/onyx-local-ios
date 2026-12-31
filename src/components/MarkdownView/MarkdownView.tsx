@@ -1,5 +1,5 @@
 import React, {useContext, useMemo} from 'react';
-import {Linking, View} from 'react-native';
+import {Alert, Linking, View} from 'react-native';
 
 import {
   EnrichedMarkdownText,
@@ -28,7 +28,21 @@ interface MarkdownViewProps {
 const MD4C_FLAGS: Md4cFlags = {latexMath: false, admonitions: false};
 
 const openLink = ({url}: LinkPressEvent) => {
-  Linking.openURL(url);
+  if (!/^https?:\/\//i.test(url)) {
+    Alert.alert('Unsupported link', 'Only web links can be opened from chat.');
+    return;
+  }
+  Alert.alert('Open outside Onyx?', url, [
+    {text: 'Cancel', style: 'cancel'},
+    {
+      text: 'Open',
+      onPress: () => {
+        Linking.openURL(url).catch(() =>
+          Alert.alert('Could not open this link'),
+        );
+      },
+    },
+  ]);
 };
 
 const isEmptyContent = (content: string): boolean => {

@@ -1,5 +1,5 @@
 import React from 'react';
-import {Linking, StyleSheet} from 'react-native';
+import {Alert, Linking, StyleSheet} from 'react-native';
 
 import {EnrichedMarkdownText} from 'react-native-enriched-markdown';
 
@@ -144,7 +144,8 @@ describe('MarkdownView', () => {
     labels.forEach(label => expect(label).toMatch(/^x-/));
   });
 
-  it('opens a pressed link', () => {
+  it('requires confirmation for web links and refuses non-web schemes', () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     const openURL = jest
       .spyOn(Linking, 'openURL')
       .mockResolvedValue(undefined as never);
@@ -154,7 +155,13 @@ describe('MarkdownView', () => {
 
     lastProps().onLinkPress({url: 'https://example.com'});
 
+    expect(openURL).not.toHaveBeenCalled();
+    alert.mock.calls[0][2]?.[1].onPress?.();
     expect(openURL).toHaveBeenCalledWith('https://example.com');
+    lastProps().onLinkPress({url: 'file:///tmp/private'});
+    expect(openURL).toHaveBeenCalledTimes(1);
+    expect(alert.mock.calls[1][0]).toEqual('Unsupported link');
+    alert.mockRestore();
     openURL.mockRestore();
   });
 

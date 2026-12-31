@@ -34,6 +34,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
   ) -> Bool {
     configureGgmlMetal()
 
+    // Chat databases, voice samples and local preferences stay out of iCloud Backup.
+    let files = FileManager.default
+    for directory in [FileManager.SearchPathDirectory.documentDirectory, .applicationSupportDirectory] {
+      do {
+        var url = try files.url(for: directory, in: .userDomainMask, appropriateFor: nil, create: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try url.setResourceValues(values)
+      } catch {
+        NSLog("Onyx could not exclude a local data directory from backups")
+      }
+    }
+
     let delegate = ReactNativeDelegate()
     let factory = RCTReactNativeFactory(delegate: delegate)
     delegate.dependencyProvider = RCTAppDependencyProvider()
