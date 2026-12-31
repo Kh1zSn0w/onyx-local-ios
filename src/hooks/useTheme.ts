@@ -47,7 +47,7 @@ export const useTheme = (): Theme => {
       ...buildTheme({mode, language}),
     } as Theme;
     if (mode === 'dark') {
-      cached.colors = {...cached.colors,...onyxColors(uiStore.palette)};
+      cached.colors = {...cached.colors, ...onyxColors(uiStore.palette)};
     }
     byKey.set(key, cached);
   }

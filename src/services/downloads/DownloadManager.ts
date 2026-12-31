@@ -594,7 +594,10 @@ export class DownloadManager {
       };
       await ensureNotificationPermission();
       const response: DownloadResponse =
-        await NativeDownloadModule.startDownload(catalogURL(model.downloadUrl!), config);
+        await NativeDownloadModule.startDownload(
+          catalogURL(model.downloadUrl!),
+          config,
+        );
 
       // Store the download ID
       downloadJob.downloadId = response.downloadId;

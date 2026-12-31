@@ -44,13 +44,9 @@ import {
   Divider,
   HFTokenSheet,
   LanguageSelector,
-  SearchProviderKeySheet,
   InputSlider,
 } from '../../components';
-import {AuthSheet} from '../../components/PalsHub';
-import {AccountCard} from './AccountCard';
 import {LocalApiServerCard} from './LocalApiServerCard';
-import {PurchasesCard} from './PurchasesCard';
 
 import {useTheme} from '../../hooks';
 
@@ -64,12 +60,8 @@ import {
   hfStore,
   ttsStore,
   asrStore,
-  searchProviderStore,
-  purchaseStore,
   voiceModeStore,
 } from '../../store';
-import {authService} from '../../services';
-import type {SearchProviderId} from '../../services/search/types';
 import {
   ASR_DISK_HEADROOM_FACTOR,
   ASR_INSUFFICIENT_STORAGE,
@@ -121,10 +113,7 @@ export const SettingsScreen: React.FC = observer(() => {
   const draftKeyCacheMenu = useMenuAnchor();
   const draftValueCacheMenu = useMenuAnchor();
   const draftModelMenu = useMenuAnchor();
-  const searchProviderMenu = useMenuAnchor();
   const [showHfTokenDialog, setShowHfTokenDialog] = useState(false);
-  const [showAuthSheet, setShowAuthSheet] = useState(false);
-  const [showSearchKeySheet, setShowSearchKeySheet] = useState(false);
   const [gpuSupported, setGpuSupported] = useState(false);
   const [deviceOptions, setDeviceOptions] = useState<DeviceOption[]>([]);
   const [currentBackend, setCurrentBackend] = useState<
@@ -193,6 +182,7 @@ export const SettingsScreen: React.FC = observer(() => {
 
   const handleOutsidePress = () => {
     Keyboard.dismiss();
+    debouncedUpdateStore.flush();
     inputRef.current?.blur();
     setContextSize(modelStore.contextInitParams.n_ctx.toString());
     setIsValidInput(true);
@@ -207,7 +197,11 @@ export const SettingsScreen: React.FC = observer(() => {
     setContextSize(text);
     debouncedUpdateStore.cancel();
     const value = /^\d+$/.test(text) ? Number(text) : NaN;
-    if (Number.isSafeInteger(value) && value <= 1048576 && value >= modelStore.MIN_CONTEXT_SIZE) {
+    if (
+      Number.isSafeInteger(value) &&
+      value <= 1048576 &&
+      value >= modelStore.MIN_CONTEXT_SIZE
+    ) {
       setIsValidInput(true);
       debouncedUpdateStore(value);
     } else {
@@ -347,19 +341,13 @@ export const SettingsScreen: React.FC = observer(() => {
     // Otherwise, keep the user's current flash attention preference
   };
 
-  const activeSearchProvider = searchProviderStore.providers.find(
-    p => p.id === searchProviderStore.activeProviderId,
-  );
-  const activeSearchProviderId = searchProviderStore.activeProviderId;
-  const searchHasConsent = searchProviderStore.hasConsentedToSearch;
-
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
       <TouchableWithoutFeedback onPress={handleOutsidePress} accessible={false}>
         <ScrollView
           contentContainerStyle={styles.container}
           keyboardShouldPersistTaps="handled">
-          <Preferences/>
+          <Preferences />
           <Card elevation={0} style={styles.card}>
             <Card.Title title={l10n.settings.modelInitializationSettings} />
             <Card.Content>
@@ -482,15 +470,32 @@ export const SettingsScreen: React.FC = observer(() => {
                     minContextSize: modelStore.MIN_CONTEXT_SIZE.toString(),
                   })}
                 />
-                <View style={{flexDirection:'row',flexWrap:'wrap',gap:5,marginVertical:10}}>
-                  {[2048,4096,8192,16384,32768].map(size => (
-                    <Button key={size} compact mode={Number(contextSize)===size?'contained':'outlined'}
-                      onPress={() => {handleContextSizeChange(String(size)); debouncedUpdateStore.flush();}}>
-                      {size/1024}K
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    flexWrap: 'wrap',
+                    gap: 5,
+                    marginVertical: 10,
+                  }}>
+                  {[2048, 4096, 8192, 16384, 32768].map(size => (
+                    <Button
+                      key={size}
+                      compact
+                      mode={
+                        Number(contextSize) === size ? 'contained' : 'outlined'
+                      }
+                      onPress={() => {
+                        handleContextSizeChange(String(size));
+                        debouncedUpdateStore.flush();
+                      }}>
+                      {size / 1024}K
                     </Button>
                   ))}
                 </View>
-                <Text variant="bodySmall">Or enter a custom token count up to 1,048,576. Longer windows need more memory. Your model may impose a lower limit.</Text>
+                <Text variant="bodySmall">
+                  Or enter a custom token count up to 1,048,576. Longer windows
+                  need more memory. Your model may impose a lower limit.
+                </Text>
                 {!isValidInput && (
                   <Text style={styles.errorText}>
                     {t(l10n.settings.invalidContextSizeError, {
@@ -1577,23 +1582,6 @@ export const SettingsScreen: React.FC = observer(() => {
         onDismiss={() => setShowHfTokenDialog(false)}
         onSave={() => setShowHfTokenDialog(false)}
       />
-      <SearchProviderKeySheet
-        isVisible={showSearchKeySheet}
-        providerId={activeSearchProviderId}
-        providerLabel={activeSearchProvider?.label ?? activeSearchProviderId}
-        onDismiss={() => setShowSearchKeySheet(false)}
-      />
-      {showAuthSheet && (
-        <AuthSheet
-          isVisible={showAuthSheet}
-          onClose={() => {
-            setShowAuthSheet(false);
-            if (!authService.isAuthenticated) {
-              purchaseStore.cancelLinkRequest();
-            }
-          }}
-        />
-      )}
     </SafeAreaView>
   );
 });

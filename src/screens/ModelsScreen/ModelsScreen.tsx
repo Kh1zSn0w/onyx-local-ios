@@ -39,11 +39,24 @@ export const ModelsScreen: React.FC = observer(() => {
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const online = catalogAccess.get();
   const openCatalog = () => {
-    if (catalogAccess.get()) {setHFSearchVisible(true);return;}
-    Alert.alert('Search Hugging Face?', 'Enable catalog access until restart for searches and downloads. Hugging Face sees your IP and search terms. Chats stay local.', [
-      {text:'Cancel',style:'cancel'},
-      {text:'Enable and search',onPress:()=>{setCatalogAccess(true);setHFSearchVisible(true);}},
-    ]);
+    if (catalogAccess.get()) {
+      setHFSearchVisible(true);
+      return;
+    }
+    Alert.alert(
+      'Search Hugging Face?',
+      'Enable catalog access until restart for searches and downloads. Hugging Face sees your IP and search terms. Chats stay local.',
+      [
+        {text: 'Cancel', style: 'cancel'},
+        {
+          text: 'Enable and search',
+          onPress: () => {
+            setCatalogAccess(true);
+            setHFSearchVisible(true);
+          },
+        },
+      ],
+    );
   };
   const [hfSearchVisible, setHFSearchVisible] = useState(false);
   const [isCopyingModel, setIsCopyingModel] = useState(false);
@@ -406,15 +419,32 @@ export const ModelsScreen: React.FC = observer(() => {
         />
       )}
 
-      <View style={{paddingHorizontal:16, gap:6, paddingVertical:8}}>
-        <Button icon="magnify" mode="contained-tonal" onPress={openCatalog}>Search Hugging Face</Button>
-        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
+      <View style={{paddingHorizontal: 16, gap: 6, paddingVertical: 8}}>
+        <Button icon="magnify" mode="contained-tonal" onPress={openCatalog}>
+          Search Hugging Face
+        </Button>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}>
           <Button onPress={handleAddLocalModel}>Import from Files</Button>
-          {online ? <Button onPress={()=>{setHFSearchVisible(false);setCatalogAccess(false);}}>Go offline</Button> : <Text variant="labelMedium">Offline</Text>}
+          {online ? (
+            <Button
+              onPress={() => {
+                setHFSearchVisible(false);
+                setCatalogAccess(false);
+              }}>
+              Go offline
+            </Button>
+          ) : (
+            <Text variant="labelMedium">Offline</Text>
+          )}
         </View>
       </View>
       <FlatList
-        testID="flat-list" 
+        testID="flat-list"
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.listContainer}

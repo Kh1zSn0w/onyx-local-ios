@@ -79,17 +79,51 @@ export const ChatEmptyPlaceholder = observer(
     const {title, description, buttonText, onPress} = getContent();
 
     if (hasActiveModel) {
-      return <View style={[styles.container,{marginBottom:bottomComponentHeight}]}>
-        <Text style={{color:theme.colors.primary,fontSize:12,letterSpacing:4,fontWeight:'600'}}>ONYX</Text>
-        <Text style={{color:theme.colors.text,fontSize:27,fontWeight:'600',textAlign:'center'}}>What can I help with?</Text>
-        <Text style={styles.description}>On device   ·   {modelStore.contextInitParams.n_ctx.toLocaleString()} configured tokens</Text>
-        <Button mode="outlined" onPress={onSelectModel}>Change model</Button>
-      </View>;
+      return (
+        <View style={[styles.container, {marginBottom: bottomComponentHeight}]}>
+          <Text
+            style={{
+              color: theme.colors.primary,
+              fontSize: 12,
+              letterSpacing: 4,
+              fontWeight: '600',
+            }}>
+            ONYX
+          </Text>
+          <Text
+            style={{
+              color: theme.colors.text,
+              fontSize: 27,
+              fontWeight: '600',
+              textAlign: 'center',
+            }}>
+            What can I help with?
+          </Text>
+          <Text style={styles.description}>
+            On device ·{' '}
+            {(
+              modelStore.activeContextSettings?.n_ctx ??
+              modelStore.contextInitParams.n_ctx
+            ).toLocaleString()}{' '}
+            context tokens
+          </Text>
+          <Button mode="outlined" onPress={onSelectModel}>
+            Change model
+          </Button>
+        </View>
+      );
     }
     return (
       <View
         style={[styles.container, {marginBottom: bottomComponentHeight + 100}]}>
-        <Text style={{color:theme.colors.primary,letterSpacing:4,fontWeight:'600'}}>ONYX</Text>
+        <Text
+          style={{
+            color: theme.colors.primary,
+            letterSpacing: 4,
+            fontWeight: '600',
+          }}>
+          ONYX
+        </Text>
         <View>
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.description}>{description}</Text>

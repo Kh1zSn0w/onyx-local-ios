@@ -392,9 +392,9 @@ export const ChatView = observer(
       useComponentSize();
 
     const bottomComponentHeight = React.useMemo(() => {
-      const height = chatInputHeight.height;
+      const height = chatInputHeight.height + Math.max(8, insets.bottom);
       return height;
-    }, [chatInputHeight.height]);
+    }, [chatInputHeight.height, insets.bottom]);
 
     // ============ INITIAL INPUT TEXT HANDLING ============
     // Handle initial input text from deep linking
@@ -478,7 +478,7 @@ export const ChatView = observer(
     // Apply bottom padding (safe area inset) only when keyboard is NOT visible
     const inputContainerAnimatedStyle = useAnimatedStyle(() => ({
       transform: [{translateY: -keyboardOcclusion.value}],
-      paddingBottom: isKeyboardVisible.value ? 0 : insets.bottom,
+      marginBottom: isKeyboardVisible.value ? 6 : Math.max(8, insets.bottom),
     }));
 
     // Suggested-prompts overlay shares the input's keyboard translation but
@@ -1198,7 +1198,7 @@ export const ChatView = observer(
     return (
       <UserContext.Provider value={user}>
         <View
-          style={[styles.container, {backgroundColor: inputBackgroundColor}]}
+          style={[styles.container, {backgroundColor: theme.colors.background}]}
           onLayout={onLayout}>
           {/* Header */}
           <View style={styles.headerWrapper}>

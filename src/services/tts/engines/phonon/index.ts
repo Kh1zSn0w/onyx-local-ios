@@ -281,11 +281,9 @@ export class PhononEngine implements NeuralEngine {
   private async downloadIosManifest(): Promise<PhononPinnedFile[]> {
     const dest = this.getFilePath(PHONON_IOS_MANIFEST_FILENAME);
     const result = await RNFS.downloadFile({
-      fromUrl: catalogURL(hfUrl(
-        PHONON_IOS_REPO,
-        PHONON_IOS_REVISION,
-        PHONON_IOS_MANIFEST_PATH,
-      )),
+      fromUrl: catalogURL(
+        hfUrl(PHONON_IOS_REPO, PHONON_IOS_REVISION, PHONON_IOS_MANIFEST_PATH),
+      ),
       toFile: dest,
       background: false,
       discretionary: false,

@@ -35,10 +35,20 @@ export class UIStore {
   autoNavigatetoChat = true;
 
   //colorScheme = useColorScheme();
-  colorScheme: 'light' | 'dark' =
-    'dark';
+  colorScheme: 'light' | 'dark' = 'dark';
   palette: Palette = 'oled';
-  setPalette(key: Palette) {this.palette = key; this.colorScheme = 'dark';}
+  instructions = '';
+  rawChat = false;
+  setInstructions(value: string) {
+    this.instructions = value;
+  }
+  setRawChat(value: boolean) {
+    this.rawChat = value;
+  }
+  setPalette(key: Palette) {
+    this.palette = key;
+    this.colorScheme = 'dark';
+  }
 
   // Current selected language (default to English)
   _language: AvailableLanguage = 'en';
@@ -50,7 +60,7 @@ export class UIStore {
 
   displayMemUsage = false;
 
-  iOSBackgroundDownloading = true;
+  iOSBackgroundDownloading = false;
 
   benchmarkShareDialog = {
     shouldShow: true,
@@ -118,6 +128,8 @@ export class UIStore {
         'pageStates',
         'colorScheme',
         'palette',
+        'instructions',
+        'rawChat',
         'autoNavigatetoChat',
         'displayMemUsage',
         'benchmarkShareDialog',
@@ -128,9 +140,6 @@ export class UIStore {
       ],
       storage: AsyncStorage,
     });
-
-    // backwards compatibility. Removed this from the ui settings screen.
-    this.iOSBackgroundDownloading = false;
   }
 
   setValue<T extends keyof typeof this.pageStates>(

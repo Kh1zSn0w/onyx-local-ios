@@ -168,10 +168,16 @@ const prepareCompletion = async ({
     maxToolTurns: DEFAULT_MAX_TURNS,
   });
 
-  const messages = assembleMessages(systemMessages, systemPromptFragments, [
-    ...chatMessages,
-    {role: 'user', content: userMessageContent},
-  ]);
+  // Keep chat preferences out of the API server, title generation and tools.
+  const extra = uiStore.instructions?.trim();
+  const fragments = extra
+    ? [...systemPromptFragments, extra]
+    : systemPromptFragments;
+  const messages = assembleMessages(
+    uiStore.rawChat ? [] : systemMessages,
+    uiStore.rawChat ? [] : fragments,
+    [...chatMessages, {role: 'user', content: userMessageContent}],
+  );
 
   // Reseed the read_url exfiltration allowlist for this run; the trust policy
   // (which sources count) lives in the talents module.

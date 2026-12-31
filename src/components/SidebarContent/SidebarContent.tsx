@@ -1,5 +1,11 @@
 import React, {useContext, useEffect, useState} from 'react';
-import {TouchableOpacity, View, Alert, SectionList} from 'react-native';
+import {
+  TextInput,
+  TouchableOpacity,
+  View,
+  Alert,
+  SectionList,
+} from 'react-native';
 import {observer} from 'mobx-react';
 import {Divider, Drawer, Text} from 'react-native-paper';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
@@ -314,14 +320,22 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
     const l10n = useContext(L10nContext);
     const insets = useSafeAreaInsets();
 
+    const [query, setQuery] = useState('');
+    const needle = chatSessionStore.isSelectionMode
+      ? ''
+      : query.trim().toLocaleLowerCase();
     // Convert groupedSessions to SectionList format
     // observer() HOC handles MobX reactivity, transformation is cheap
-    const sections = Object.entries(chatSessionStore.groupedSessions).map(
-      ([dateLabel, sessions]) => ({
+    const sections = Object.entries(chatSessionStore.groupedSessions)
+      .map(([dateLabel, sessions]) => ({
         title: dateLabel,
-        data: sessions,
-      }),
-    );
+        data: needle
+          ? sessions.filter(item =>
+              item.title.toLocaleLowerCase().includes(needle),
+            )
+          : sessions,
+      }))
+      .filter(section => section.data.length > 0);
 
     useEffect(() => {
       chatSessionStore.loadSessionList();
@@ -353,6 +367,7 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
 
     const handleSessionPress = React.useCallback(
       async (sessionId: string) => {
+        setQuery('');
         await chatSessionStore.setActiveSession(sessionId);
         navigateTo(ROUTES.CHAT);
       },
@@ -549,6 +564,16 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
         <View>
           <Drawer.Section showDivider={false}>
             <Drawer.Item
+              label="New chat"
+              icon="square-edit-outline"
+              style={styles.menuDrawerItem}
+              onPress={() => {
+                setQuery('');
+                chatSessionStore.resetActiveSession();
+                navigateTo(ROUTES.CHAT);
+              }}
+            />
+            <Drawer.Item
               label={l10n.components.sidebarContent.menuItems.chat}
               icon={() => <ChatIcon stroke={theme.colors.primary} />}
               onPress={() => navigateTo(ROUTES.CHAT)}
@@ -636,6 +661,43 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
             styles.contentWrapper,
             {paddingTop: insets.top, paddingBottom: insets.bottom},
           ]}>
+          {!chatSessionStore.isSelectionMode && (
+            <View
+              style={{
+                paddingHorizontal: 16,
+                paddingTop: 12,
+                paddingBottom: 10,
+                gap: 14,
+              }}>
+              <Text
+                style={{
+                  fontWeight: '600',
+                  letterSpacing: 3,
+                  fontSize: 15,
+                  color: theme.colors.onSurface,
+                }}>
+                ONYX
+              </Text>
+              <TextInput
+                accessibilityLabel="Search chat titles"
+                placeholder="Search chat titles"
+                clearButtonMode="while-editing"
+                value={query}
+                onChangeText={setQuery}
+                autoCapitalize="none"
+                autoCorrect={false}
+                placeholderTextColor={theme.colors.textSecondary}
+                style={{
+                  backgroundColor: theme.colors.searchBarBackground,
+                  borderRadius: 20,
+                  paddingHorizontal: 16,
+                  height: 42,
+                  color: theme.colors.onSurface,
+                  fontSize: 16,
+                }}
+              />
+            </View>
+          )}
           {chatSessionStore.isSelectionMode ? (
             <>
               <SelectionModeHeader
@@ -673,7 +735,14 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
               keyExtractor={keyExtractor}
               renderItem={renderItem}
               renderSectionHeader={renderSectionHeader}
-              ListHeaderComponent={ListHeaderComponent}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
+              ListEmptyComponent={
+                needle ? (
+                  <Text style={{margin: 20}}>No matching chats</Text>
+                ) : undefined
+              }
+              ListHeaderComponent={needle ? undefined : ListHeaderComponent}
               stickySectionHeadersEnabled={false}
               contentContainerStyle={styles.scrollViewContent}
             />
